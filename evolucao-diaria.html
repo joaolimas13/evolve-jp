@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EVOLVE · JP</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #07070e;
+  --bg2:     #0d0d1a;
+  --card:    #0f0f1c;
+  --card2:   #151526;
+  --border:  #1a1a2e;
+  --accent:  #3dff9a;
+  --cyan:    #00c8ff;
+  --purple:  #9b61ff;
+  --gold:    #ffd24d;
+  --orange:  #ff6b35;
+  --danger:  #ff4757;
+  --text:    #e4e4f0;
+  --muted:   #55556e;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif}
+
+/* ── PAGES ── */
+.pg{display:none;height:calc(100vh - 64px);overflow-y:auto;overflow-x:hidden;padding-bottom:20px}
+.pg.active{display:block}
+/* hide scrollbar */
+.pg::-webkit-scrollbar{width:0}
+
+/* ── BOTTOM NAV ── */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;height:64px;
+  background:rgba(7,7,14,0.97);
+  border-top:1px solid var(--border);
+  display:flex;z-index:100;
+}
+.nb{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;background:transparent;border:none;color:var(--muted);cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.3px;
+  transition:color .2s;padding:0;
+}
+.nb.on{color:var(--accent)}
+.ni{font-size:20px;line-height:1}
+
+/* ── SHARED HEADER ── */
+.hdr{
+  padding:52px 18px 20px;
+  background:linear-gradient(180deg,#0c0c20 0%,transparent 100%);
+  position:relative;overflow:hidden;
+}
+.hdr::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+}
+.hdr-glow{
+  position:absolute;top:-80px;right:-60px;
+  width:240px;height:240px;
+  background:radial-gradient(circle,rgba(61,255,154,.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hdr-date{
+  font-family:'Syne',sans-serif;font-size:11px;
+  letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;
+}
+.hdr-name{
+  font-family:'Syne',sans-serif;font-size:28px;font-weight:800;
+  letter-spacing:-0.5px;line-height:1.1;margin-bottom:16px;
+}
+.hdr-name .hl{color:var(--accent)}
+.stats-row{display:flex;gap:8px;flex-wrap:wrap}
+.pill{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:5px 13px;font-size:12px;
+  display:flex;align-items:center;gap:5px;
+}
+.pill .v{color:var(--accent);font-weight:600;font-family:'Syne',sans-serif}
+
+/* Score ring */
+.score-wrap{position:absolute;right:18px;top:46px}
+.sring{width:72px;height:72px;position:relative}
+.sring svg{transform:rotate(-90deg)}
+.sring .st{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sring .sn{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--accent);line-height:1}
+.sring .sl{font-size:8px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px}
+
+/* Page sub-header */
+.phdr{
+  padding:52px 18px 18px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,#0c0c1e,transparent);
+}
+.phdr h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.3px}
+.phdr p{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* ── SECTIONS & CARDS ── */
+.sec{padding:0 14px}
+.sec-t{
+  font-family:'Syne',sans-serif;font-size:10px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--muted);margin:18px 0 10px 2px;
+}
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:18px;margin-bottom:10px;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(61,255,154,.12),transparent);
+}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-t{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.ci{font-size:17px}
+.badge{
+  font-size:10px;padding:3px 9px;border-radius:20px;letter-spacing:.5px;
+  background:rgba(61,255,154,.12);color:var(--accent);
+  border:1px solid rgba(61,255,154,.25);display:none;
+}
+
+/* ── MOTIVATIONAL QUOTE ── */
+.mot{
+  margin:0 14px 0;
+  background:linear-gradient(135deg,rgba(61,255,154,.07),rgba(0,200,255,.05));
+  border:1px solid rgba(61,255,154,.15);border-radius:18px;padding:16px 18px;
+}
+.mot-lbl{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:7px}
+.mot-txt{font-size:13px;color:var(--text);line-height:1.7;font-style:italic}
+.mot-author{font-size:11px;color:var(--muted);margin-top:6px}
+
+/* ── HARD TRUTH ── */
+.ht{
+  margin:10px 14px 0;
+  background:rgba(255,71,87,.06);
+  border:1px solid rgba(255,71,87,.25);border-radius:18px;padding:16px 18px;
+  display:none;
+}
+.ht-lbl{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--danger);margin-bottom:7px}
+.ht-txt{font-size:13px;color:var(--text);line-height:1.7}
+.ht-dismiss{
+  margin-top:12px;background:transparent;border:1px solid rgba(255,71,87,.2);
+  border-radius:8px;padding:6px 14px;color:var(--muted);font-size:11px;
+  cursor:pointer;font-family:'Outfit',sans-serif;
+}
+
+/* ── PROGRESS ── */
+.trk{background:var(--bg2);border-radius:100px;height:8px;overflow:hidden;margin-bottom:6px}
+.fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--cyan));transition:width .7s cubic-bezier(.4,0,.2,1)}
+.meta-r{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+
+/* ── VENVANSE ── */
+.ven-card{border-color:rgba(61,255,154,.2)}
+.ven-card::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 90% 0%,rgba(61,255,154,.04) 0%,transparent 70%);pointer-events:none}
+.ven-btn{
+  width:100%;padding:13px;border-radius:12px;border:1px solid var(--border);
+  background:var(--bg2);color:var(--muted);font-family:'Syne',sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  cursor:pointer;transition:all .3s;margin-bottom:16px;
+}
+.ven-btn.taken{background:rgba(61,255,154,.1);border-color:var(--accent);color:var(--accent);box-shadow:0 0 16px rgba(61,255,154,.1)}
+.ven-trk{background:var(--bg2);border-radius:100px;height:14px;overflow:hidden;margin-bottom:6px}
+.ven-fill{
+  height:100%;border-radius:100px;
+  background:linear-gradient(90deg,#3dff9a,#00c8ff,#9b61ff);
+  transition:width 1.2s ease;box-shadow:0 0 12px rgba(61,255,154,.3);
+}
+.phase-r{display:flex;justify-content:space-between;margin-bottom:12px}
+.phase-l{font-size:8px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.ven-eff{background:var(--bg2);border-radius:12px;padding:12px 14px;border-left:2px solid var(--accent)}
+.ven-el{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.ven-et{font-size:13px;color:var(--text);line-height:1.6}
+
+/* ── COUNTER ── */
+.ctr-r{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.cbtn{
+  width:42px;height:42px;border-radius:11px;border:1px solid var(--border);
+  background:var(--bg2);color:var(--text);font-size:22px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;
+  user-select:none;
+}
+.cbtn:active{transform:scale(.88)}
+.cbtn.plus{background:rgba(61,255,154,.1);border-color:var(--accent);color:var(--accent)}
+.cdsp{flex:1;text-align:center}
+.cnum{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;line-height:1}
+.cunit{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+
+/* ── WATER ── */
+.glasses{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.gbtn{
+  width:36px;height:36px;border-radius:10px;border:1px solid var(--border);
+  background:var(--bg2);font-size:19px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;opacity:.3;
+}
+.gbtn.on{background:rgba(0,200,255,.12);border-color:var(--cyan);opacity:1;box-shadow:0 0 8px rgba(0,200,255,.15)}
+.water-lbl{text-align:center;font-size:12px;color:var(--muted)}
+
+/* ── SCREEN TIME ── */
+.st-fill-g{background:var(--accent)}
+.st-fill-y{background:var(--gold)}
+.st-fill-o{background:var(--orange)}
+.st-fill-r{background:var(--danger)}
+.st-msg{font-size:13px;color:var(--text);line-height:1.6;margin-top:8px;padding:10px 14px;background:var(--bg2);border-radius:10px}
+
+/* ── MOOD ── */
+.mood-r{display:flex;gap:8px}
+.mbtn{
+  flex:1;padding:11px 4px;border-radius:13px;border:1px solid var(--border);
+  background:var(--bg2);font-size:22px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:5px;transition:all .2s;
+}
+.mbtn .ml{font-size:8px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.mbtn.on{border-color:var(--accent);background:rgba(61,255,154,.1)}
+
+/* ── MEDITATION ── */
+.med-r{display:flex;gap:8px}
+.mopt{
+  flex:1;padding:11px 6px;border-radius:12px;border:1px solid var(--border);
+  background:var(--bg2);color:var(--muted);font-size:11px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:5px;transition:all .2s;
+  font-family:'Syne',sans-serif;letter-spacing:.5px;
+}
+.mopt .mi{font-size:20px}
+.mopt.on{border-color:var(--purple);background:rgba(155,97,255,.1);color:#c9a6ff}
+
+/* ── SLEEP FILL ── */
+.sl-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--purple),var(--cyan));transition:width .7s cubic-bezier(.4,0,.2,1)}
+
+/* ── GOALS ── */
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{
+  padding:6px 18px;border-radius:20px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);font-family:'Outfit',sans-serif;
+  font-size:12px;cursor:pointer;transition:all .2s;
+}
+.tab.on{background:rgba(61,255,154,.1);border-color:var(--accent);color:var(--accent)}
+.gi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gi:last-child{border-bottom:none}
+.gck{
+  width:24px;height:24px;border-radius:7px;border:1px solid var(--border);
+  background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:12px;flex-shrink:0;transition:all .2s;color:transparent;
+}
+.gck.on{background:var(--accent);border-color:var(--accent);color:#000}
+.gt{flex:1;font-size:14px;line-height:1.4;transition:all .3s}
+.gt.done{text-decoration:line-through;color:var(--muted)}
+.gdl{
+  width:28px;height:28px;border-radius:7px;border:none;background:transparent;
+  color:var(--muted);font-size:13px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:color .2s;
+}
+.gdl:active{color:var(--danger)}
+.gadd{display:flex;gap:8px;margin-top:12px}
+.ginp{
+  flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:11px;
+  padding:10px 14px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;outline:none;
+}
+.ginp:focus{border-color:var(--accent)}
+.ginp::placeholder{color:var(--muted)}
+.gabtn{
+  width:42px;height:42px;border-radius:11px;border:1px solid var(--accent);
+  background:rgba(61,255,154,.1);color:var(--accent);font-size:22px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;
+}
+.gabtn:active{transform:scale(.9)}
+.g-empty{text-align:center;color:var(--muted);font-size:13px;padding:16px 0}
+
+/* ── HISTORY ── */
+.wchart{display:flex;align-items:flex-end;gap:5px;height:64px}
+.wbw{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.wbi{flex:1;width:100%;display:flex;align-items:flex-end}
+.wb{width:100%;border-radius:5px 5px 0 0;background:var(--card2);min-height:4px;transition:height .5s ease}
+.wb.today{background:linear-gradient(180deg,var(--accent),rgba(61,255,154,.3));box-shadow:0 0 8px rgba(61,255,154,.25)}
+.wbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.wbl.today{color:var(--accent)}
+
+/* 30-day grid */
+.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:4px}
+.dg-cell{
+  aspect-ratio:1;border-radius:5px;background:var(--card2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:8px;color:var(--muted);cursor:default;
+}
+.dg-cell.s0{background:#1a1a2e}
+.dg-cell.s1{background:rgba(255,71,87,.25)}
+.dg-cell.s2{background:rgba(255,107,53,.35)}
+.dg-cell.s3{background:rgba(255,210,77,.35)}
+.dg-cell.s4{background:rgba(61,255,154,.3)}
+.dg-cell.s5{background:rgba(61,255,154,.6)}
+.dg-cell.today{outline:2px solid var(--accent)}
+
+/* History day cards */
+.hday{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:14px 16px;margin-bottom:8px;
+}
+.hday-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hday-date{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--text)}
+.hday-score{
+  font-family:'Syne',sans-serif;font-size:14px;font-weight:800;
+}
+.hday-stats{display:flex;flex-wrap:wrap;gap:6px}
+.hstat{
+  font-size:11px;color:var(--muted);background:var(--bg2);
+  border-radius:8px;padding:3px 8px;
+}
+
+/* Weekly Summary */
+.wsumm{
+  background:linear-gradient(135deg,rgba(155,97,255,.07),rgba(0,200,255,.05));
+  border:1px solid rgba(155,97,255,.2);border-radius:18px;padding:18px;margin-bottom:10px;
+}
+.wsumm-grade{
+  font-family:'Syne',sans-serif;font-size:48px;font-weight:800;
+  text-align:center;margin-bottom:6px;line-height:1;
+}
+.wsumm-subtitle{text-align:center;font-size:11px;color:var(--muted);margin-bottom:16px;letter-spacing:1px}
+.wsumm-txt{font-size:13px;color:var(--text);line-height:1.8;white-space:pre-line}
+.gen-btn{
+  width:100%;padding:12px;border-radius:12px;
+  border:1px solid var(--purple);background:rgba(155,97,255,.1);
+  color:#c9a6ff;font-family:'Syne',sans-serif;font-size:12px;
+  font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;
+  transition:all .2s;margin-bottom:14px;
+}
+
+/* ── NOTES ── */
+.nta{
+  width:100%;min-height:200px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:13px;padding:14px;color:var(--text);font-family:'Outfit',sans-serif;
+  font-size:14px;line-height:1.7;outline:none;resize:vertical;
+}
+.nta:focus{border-color:var(--accent)}
+.nta::placeholder{color:var(--muted)}
+
+/* ── MORE / CONFIG ── */
+.cfg-btn{
+  width:100%;padding:15px 18px;border-radius:14px;
+  border:1px solid var(--border);background:var(--bg2);
+  color:var(--text);font-family:'Syne',sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:.5px;
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:12px;margin-bottom:10px;text-align:left;
+}
+.cfg-btn .cb-ico{font-size:20px;flex-shrink:0}
+.cfg-btn .cb-inf{display:flex;flex-direction:column;gap:2px}
+.cfg-btn .cb-sub{font-size:11px;color:var(--muted);font-weight:400;letter-spacing:0;font-family:'Outfit',sans-serif}
+.cfg-btn.green{border-color:rgba(61,255,154,.25);background:rgba(61,255,154,.06)}
+.cfg-btn.blue{border-color:rgba(0,200,255,.25);background:rgba(0,200,255,.06)}
+.cfg-btn.danger{border-color:rgba(255,71,87,.25);background:rgba(255,71,87,.06);color:var(--danger)}
+
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px}
+.info-r{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.info-r:last-child{border-bottom:none}
+.info-r .lbl{color:var(--muted)}
+.info-r .val{font-weight:600;font-family:'Syne',sans-serif;color:var(--accent)}
+
+.st-week-tip{
+  font-size:12px;color:var(--muted);line-height:1.7;
+  background:var(--bg2);border-radius:12px;padding:14px;margin-top:8px;
+}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:80px;left:50%;
+  transform:translateX(-50%) translateY(60px);
+  background:var(--card2);border:1px solid var(--accent);
+  border-radius:24px;padding:10px 22px;color:var(--accent);
+  font-size:13px;font-family:'Syne',sans-serif;letter-spacing:.5px;
+  z-index:200;white-space:nowrap;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 8px 32px rgba(0,0,0,.6);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card,.mot,.ht,.hday,.wsumm{animation:fadeUp .35s ease both}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ PAGE: HOME ═══════════════════════════ -->
+<div id="pgHome" class="pg active">
+
+  <!-- Header -->
+  <div class="hdr">
+    <div class="hdr-glow"></div>
+    <div class="score-wrap">
+      <div class="sring">
+        <svg width="72" height="72" viewBox="0 0 72 72">
+          <circle cx="36" cy="36" r="29" fill="none" stroke="#1a1a2e" stroke-width="6"/>
+          <circle id="scoreCircle" cx="36" cy="36" r="29" fill="none"
+            stroke="var(--accent)" stroke-width="6"
+            stroke-dasharray="182.2" stroke-dashoffset="182.2"
+            stroke-linecap="round" style="transition:stroke-dashoffset .8s ease,stroke .4s"/>
+        </svg>
+        <div class="st">
+          <div class="sn" id="scoreNum">0</div>
+          <div class="sl">score</div>
+        </div>
+      </div>
+    </div>
+    <div class="hdr-date" id="hDate"></div>
+    <div class="hdr-name" id="hGreet">Bom dia, <span class="hl">JP</span> 👊</div>
+    <div class="stats-row">
+      <div class="pill">🔥 Streak: <span class="v" id="streakN">0</span></div>
+      <div class="pill" id="statusPill">⚡ Hoje começa agora</div>
+    </div>
+  </div>
+
+  <!-- Motivational Quote -->
+  <div class="mot" id="motCard">
+    <div class="mot-lbl">✦ Frase do dia</div>
+    <div class="mot-txt" id="motTxt"></div>
+    <div class="mot-author" id="motAuthor"></div>
+  </div>
+
+  <!-- Hard Truth (condicional) -->
+  <div class="ht" id="htCard">
+    <div class="ht-lbl">⚡ Verdade necessária, JP</div>
+    <div class="ht-txt" id="htTxt"></div>
+    <button class="ht-dismiss" onclick="dismissHT()">Entendido — vou agir</button>
+  </div>
+
+  <!-- VENVANSE -->
+  <div class="sec">
+    <div class="sec-t">💊 Medicação</div>
+    <div class="card ven-card">
+      <div class="card-h">
+        <div class="card-t"><span class="ci">💊</span> Venvanse 50mg</div>
+        <span class="badge" id="venBadge">✓ Tomado</span>
+      </div>
+      <button class="ven-btn" id="venBtn" onclick="toggleVen()">◯ &nbsp;&nbsp; Marcar como tomado hoje</button>
+      <div class="ven-trk"><div class="ven-fill" id="venBar" style="width:0%"></div></div>
+      <div class="phase-r">
+        <span class="phase-l">Absorção</span>
+        <span class="phase-l">Início</span>
+        <span class="phase-l">Pico</span>
+        <span class="phase-l">Declínio</span>
+        <span class="phase-l">Final</span>
+      </div>
+      <div class="ven-eff">
+        <div class="ven-el">Efeito atual</div>
+        <div class="ven-et" id="venEff">Marque que tomou o medicamento para acompanhar o efeito em tempo real.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ATIVIDADE -->
+  <div class="sec">
+    <div class="sec-t">🏃 Atividade Física</div>
+    <div class="card">
+      <div class="card-h">
+        <div class="card-t"><span class="ci">🏋️</span> Exercício</div>
+        <span class="badge" id="actBadge">✓ Meta!</span>
+      </div>
+      <div class="ctr-r">
+        <button class="cbtn" onclick="chAct(-5)">−</button>
+        <div class="cdsp"><div class="cnum" id="actNum">0</div><div class="cunit">minutos</div></div>
+        <button class="cbtn plus" onclick="chAct(5)">+</button>
+      </div>
+      <div class="trk"><div class="fill" id="actFill" style="width:0%"></div></div>
+      <div class="meta-r"><span>0 min</span><span>Meta: 60 min</span></div>
+    </div>
+  </div>
+
+  <!-- ÁGUA -->
+  <div class="sec">
+    <div class="sec-t">💧 Hidratação</div>
+    <div class="card">
+      <div class="card-h">
+        <div class="card-t"><span class="ci">💧</span> Água</div>
+        <span class="badge" id="watBadge">✓ Meta!</span>
+      </div>
+      <div class="glasses" id="glRow"></div>
+      <div class="water-lbl" id="watLbl">0 / 8 copos</div>
+    </div>
+  </div>
+
+  <!-- LEITURA -->
+  <div class="sec">
+    <div class="sec-t">📖 Leitura</div>
+    <div class="card">
+      <div class="card-h">
+        <div class="card-t"><span class="ci">📖</span> Páginas Lidas</div>
+        <span class="badge" id="readBadge">✓ Meta!</span>
+      </div>
+      <div class="ctr-r">
+        <button class="cbtn" onclick="chPg(-1)">−</button>
+        <div class="cdsp"><div class="cnum" id="pgNum">0</div><div class="cunit">páginas</div></div>
+        <button class="cbtn plus" onclick="chPg(1)">+</button>
+      </div>
+      <div class="trk">
+        <div class="fill" id="pgFill" style="width:0%;background:linear-gradient(90deg,var(--gold),var(--orange))"></div>
+      </div>
+      <div class="meta-r"><span>0 pág</span><span>Meta: 20 pág/dia</span></div>
+    </div>
+  </div>
+
+  <!-- HUMOR -->
+  <div class="sec">
+    <div class="sec-t">🧠 Humor</div>
+    <div class="card">
+      <div class="card-h"><div class="card-t"><span class="ci">😊</span> Como está hoje?</div></div>
+      <div class="mood-r">
+        <button class="mbtn" onclick="setMood(1)"><span>😞</span><span class="ml">Ruim</span></button>
+        <button class="mbtn" onclick="setMood(2)"><span>😕</span><span class="ml">Ok</span></button>
+        <button class="mbtn" onclick="setMood(3)"><span>😐</span><span class="ml">Neutro</span></button>
+        <button class="mbtn" onclick="setMood(4)"><span>🙂</span><span class="ml">Bem</span></button>
+        <button class="mbtn" onclick="setMood(5)"><span>😄</span><span class="ml">Ótimo!</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEDITAÇÃO -->
+  <div class="sec">
+    <div class="sec-t">🧘 Meditação</div>
+    <div class="card">
+      <div class="card-h">
+        <div class="card-t"><span class="ci">🧘</span> Praticou hoje?</div>
+        <span class="badge" id="medBadge">✓ Feito!</span>
+      </div>
+      <div class="med-r">
+        <button class="mopt" id="med0" onclick="setMed(0)"><span class="mi">🚫</span><span>Não</span></button>
+        <button class="mopt" id="med1" onclick="setMed(1)"><span class="mi">🧘</span><span>5 min</span></button>
+        <button class="mopt" id="med2" onclick="setMed(2)"><span class="mi">🌿</span><span>10 min</span></button>
+        <button class="mopt" id="med3" onclick="setMed(3)"><span class="mi">☮️</span><span>20+ min</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SONO -->
+  <div class="sec">
+    <div class="sec-t">😴 Sono</div>
+    <div class="card">
+      <div class="card-h">
+        <div class="card-t"><span class="ci">😴</span> Horas dormidas</div>
+        <span class="badge" id="slpBadge">✓ Ótimo!</span>
+      </div>
+      <div class="ctr-r">
+        <button class="cbtn" onclick="chSlp(-.5)">−</button>
+        <div class="cdsp"><div class="cnum" id="slpNum">0</div><div class="cunit">horas</div></div>
+        <button class="cbtn plus" onclick="chSlp(.5)">+</button>
+      </div>
+      <div class="trk"><div class="sl-fill" id="slpFill" style="width:0%"></div></div>
+      <div class="meta-r"><span>0h</span><span>Meta: 8 horas</span></div>
+    </div>
+  </div>
+
+  <!-- TEMPO DE TELA -->
+  <div class="sec">
+    <div class="sec-t">📵 Tempo de Tela</div>
+    <div class="card">
+      <div class="card-h">
+        <div class="card-t"><span class="ci">📱</span> Horas no celular hoje</div>
+        <span class="badge" id="stBadge" style="background:rgba(61,255,154,.12);color:var(--accent);border-color:rgba(61,255,154,.25)">✓ Ótimo!</span>
+      </div>
+      <div class="ctr-r">
+        <button class="cbtn" onclick="chST(-.5)">−</button>
+        <div class="cdsp"><div class="cnum" id="stNum">0</div><div class="cunit">horas</div></div>
+        <button class="cbtn plus" onclick="chST(.5)">+</button>
+      </div>
+      <div class="trk"><div id="stFill" style="height:100%;border-radius:100px;width:0%;transition:width .7s,background .5s"></div></div>
+      <div class="meta-r"><span>Meta: &lt; 2h/dia</span><span id="stWeekAvg"></span></div>
+      <div class="st-msg" id="stMsg">Registre quantas horas ficou no celular hoje.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PAGE: GOALS ═══════════════════════════ -->
+<div id="pgGoals" class="pg">
+  <div class="phdr">
+    <h1>🎯 Metas</h1>
+    <p>Diárias e fixas — marque, conquiste, evolua</p>
+  </div>
+  <div class="sec" style="padding-top:4px">
+    <div class="sec-t" style="margin-top:14px">Suas metas</div>
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" id="tabD" onclick="switchTab('daily')">Diárias</button>
+        <button class="tab" id="tabF" onclick="switchTab('fixed')">Fixas</button>
+      </div>
+      <div id="goalsList"></div>
+      <div class="gadd">
+        <input class="ginp" id="gInp" placeholder="Nova meta..." onkeydown="if(event.key==='Enter') addGoal()">
+        <button class="gabtn" onclick="addGoal()">+</button>
+      </div>
+    </div>
+
+    <div class="sec-t">⚡ Verdade quando não cumprir</div>
+    <div class="card" style="border-color:rgba(255,71,87,.2)">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Se precisar de uma dose de realidade para agir:</div>
+      <button class="gen-btn" onclick="showManualHT()" style="border-color:var(--danger);background:rgba(255,71,87,.08);color:var(--danger)">
+        ⚡ Me dê uma verdade dura agora
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PAGE: HISTORY ═══════════════════════════ -->
+<div id="pgHistory" class="pg">
+  <div class="phdr">
+    <h1>📊 Histórico</h1>
+    <p>Sua evolução ao longo do tempo</p>
+  </div>
+  <div class="sec" style="padding-top:4px">
+
+    <div class="sec-t" style="margin-top:14px">Esta semana</div>
+    <div class="card">
+      <div class="wchart" id="wchart"></div>
+    </div>
+
+    <div class="sec-t">Resumo semanal</div>
+    <button class="gen-btn" onclick="genSummary()">📋 Gerar resumo da semana</button>
+    <div id="summaryBox"></div>
+
+    <div class="sec-t">Últimos 30 dias</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+        <span style="font-size:11px;color:var(--muted)">0%</span>
+        <span style="font-size:11px;color:var(--muted)">100%</span>
+      </div>
+      <div class="day-grid" id="dayGrid"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <span style="font-size:10px;color:var(--muted)">
+          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgba(255,71,87,.25);margin-right:4px"></span>Fraco
+        </span>
+        <span style="font-size:10px;color:var(--muted)">
+          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgba(255,210,77,.35);margin-right:4px"></span>Médio
+        </span>
+        <span style="font-size:10px;color:var(--muted)">
+          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgba(61,255,154,.5);margin-right:4px"></span>Ótimo
+        </span>
+      </div>
+    </div>
+
+    <div class="sec-t">Dias anteriores</div>
+    <div id="histList"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PAGE: NOTES ═══════════════════════════ -->
+<div id="pgNotes" class="pg">
+  <div class="phdr">
+    <h1>📝 Notas</h1>
+    <p>Ideias, lembretes e pensamentos</p>
+  </div>
+  <div class="sec" style="padding-top:4px">
+    <div class="sec-t" style="margin-top:14px">Anotações livres</div>
+    <div class="card">
+      <textarea class="nta" id="notesTA"
+        placeholder="Escreva aqui ideias, lembretes, reflexões...&#10;&#10;Este espaço é seu."></textarea>
+    </div>
+    <div class="sec-t">Dica do dia</div>
+    <div class="mot" id="tipCard">
+      <div class="mot-lbl">💡 Para crescer mais</div>
+      <div class="mot-txt" id="tipTxt"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PAGE: MORE ═══════════════════════════ -->
+<div id="pgMore" class="pg">
+  <div class="phdr">
+    <h1>⚙️ Configurações</h1>
+    <p>Dados, backup e informações</p>
+  </div>
+  <div class="sec" style="padding-top:4px">
+
+    <div class="sec-t" style="margin-top:14px">Backup de dados</div>
+    <button class="cfg-btn green" onclick="exportData()">
+      <span class="cb-ico">📤</span>
+      <span class="cb-inf">
+        <span>Exportar dados</span>
+        <span class="cb-sub">Baixa um arquivo JSON com todo seu histórico</span>
+      </span>
+    </button>
+    <button class="cfg-btn blue" onclick="importData()">
+      <span class="cb-ico">📥</span>
+      <span class="cb-inf">
+        <span>Importar dados</span>
+        <span class="cb-sub">Restaura a partir de um backup JSON</span>
+      </span>
+    </button>
+    <div class="card" style="border-color:rgba(255,210,77,.2);background:rgba(255,210,77,.04)">
+      <div style="font-size:12px;color:var(--gold);font-family:'Syne',sans-serif;font-weight:700;margin-bottom:6px">⚠️ Se o localStorage foi apagado</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.7">Use "Importar dados" para restaurar a partir do último backup. Sempre exporte semanalmente para não perder seu histórico.</div>
+    </div>
+
+    <div class="sec-t">Estatísticas gerais</div>
+    <div class="info-card" id="statsCard"></div>
+
+    <div class="sec-t">Tempo de tela — dicas</div>
+    <div class="card">
+      <div style="font-size:13px;font-family:'Syne',sans-serif;font-weight:700;margin-bottom:10px;color:var(--accent)">Como reduzir o uso do celular</div>
+      <div class="st-week-tip">
+        📵 <strong>Regra dos 90 min:</strong> Não mexa no celular nos primeiros 90 min após acordar. Seu cérebro está no pico de foco — não desperdice isso.<br><br>
+        🌙 <strong>Modo avião à noite:</strong> Desligue 1h antes de dormir. A luz azul suprime melatonina e prejudica o sono profundo.<br><br>
+        📦 <strong>Apps no segundo plano:</strong> Mova redes sociais para uma pasta no final da tela. Friction reduz uso impulsivo em 40%.<br><br>
+        ⏱️ <strong>Pomodoro digital:</strong> Use o celular em blocos de 10 min com 50 min de pausa. Nunca o contrário.<br><br>
+        🏆 <strong>Meta semanal:</strong> Reduza 30 min por semana. Em 2 meses você recupera mais de 30h/mês da sua vida.
+      </div>
+    </div>
+
+    <div class="sec-t" style="color:var(--danger)">Perigo</div>
+    <button class="cfg-btn danger" onclick="confirmReset()">
+      <span class="cb-ico">🔄</span>
+      <span class="cb-inf">
+        <span>Resetar dia</span>
+        <span class="cb-sub" style="color:rgba(255,71,87,.6)">Apaga todos os dados do dia atual</span>
+      </span>
+    </button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="nb on" id="nb0" onclick="goPage('pgHome',0)">
+    <span class="ni">🏠</span><span>Hoje</span>
+  </button>
+  <button class="nb" id="nb1" onclick="goPage('pgGoals',1)">
+    <span class="ni">🎯</span><span>Metas</span>
+  </button>
+  <button class="nb" id="nb2" onclick="goPage('pgHistory',2)">
+    <span class="ni">📊</span><span>Histórico</span>
+  </button>
+  <button class="nb" id="nb3" onclick="goPage('pgNotes',3)">
+    <span class="ni">📝</span><span>Notas</span>
+  </button>
+  <button class="nb" id="nb4" onclick="goPage('pgMore',4)">
+    <span class="ni">⚙️</span><span>Mais</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<script>
+const TODAY = new Date().toISOString().slice(0,10);
+
+// ── DATA ──────────────────────────────────────────────────
+const DEF = {
+  date:TODAY, venvanse:false, activity:0, water:0,
+  pages:0, mood:0, sleep:0, meditation:0, screenTime:0,
+  dailyGoals:[], htDismissed:false, score:0
+};
+
+let S = {
+  streak:0, fixedGoals:[
+    {id:1,text:'Tomar Venvanse no horário',done:false},
+    {id:2,text:'Beber 2L de água (8 copos)',done:false},
+    {id:3,text:'Fazer 60 min de exercício',done:false},
+    {id:4,text:'Ler 20 páginas',done:false},
+    {id:5,text:'Dormir 8 horas',done:false},
+    {id:6,text:'Meditar ou 5 min de silêncio',done:false},
+    {id:7,text:'Celular menos de 2h',done:false},
+  ],
+  notes:'', weekHistory:[], ...DEF
+};
+
+let curTab = 'daily';
+
+function load() {
+  try {
+    const raw = localStorage.getItem('evolve_jp');
+    if(!raw) return;
+    const p = JSON.parse(raw);
+    if(p.date !== TODAY) {
+      // Save yesterday to history
+      const hist = p.weekHistory||[];
+      hist.push({
+        date:p.date, score:p.score||0,
+        venvanse:p.venvanse, activity:p.activity||0,
+        water:p.water||0, pages:p.pages||0,
+        mood:p.mood||0, sleep:p.sleep||0,
+        meditation:p.meditation||0, screenTime:p.screenTime||0,
+        dailyDone:(p.dailyGoals||[]).filter(g=>g.done).length,
+        fixedDone:(p.fixedGoals||[]).filter(g=>g.done).length,
+        fixedTotal:(p.fixedGoals||[]).length
+      });
+      while(hist.length>60) hist.shift();
+      // streak
+      const yest = new Date(); yest.setDate(yest.getDate()-1);
+      const yStr = yest.toISOString().slice(0,10);
+      let streak = p.streak||0;
+      if(p.date===yStr && (p.score||0)>=60) streak++;
+      else if(p.date!==yStr) streak=0;
+      S = {
+        ...DEF, streak,
+        fixedGoals:(p.fixedGoals||S.fixedGoals).map(g=>({...g,done:false})),
+        notes:p.notes||'', weekHistory:hist
+      };
+    } else {
+      S = {...S, ...p};
+    }
+  } catch(e){ console.warn(e); }
+  save();
+}
+
+function save() {
+  S.score = calcScore();
+  try { localStorage.setItem('evolve_jp', JSON.stringify(S)); } catch(e){}
+}
+
+// ── SCORE ──────────────────────────────────────────────────
+function calcScore() {
+  let pts=0, tot=0;
+  tot+=15; if(S.venvanse) pts+=15;
+  tot+=18; pts+=Math.min(18,Math.round((S.activity/60)*18));
+  tot+=12; pts+=Math.min(12,Math.round((S.water/8)*12));
+  tot+=12; pts+=Math.min(12,Math.round((S.pages/20)*12));
+  tot+=5;  if(S.mood>0) pts+=5;
+  tot+=8;  if(S.sleep>=7.5) pts+=8; else if(S.sleep>=6) pts+=5; else if(S.sleep>0) pts+=2;
+  tot+=5;  if(S.meditation>0) pts+=5;
+  // Screen time: bonus for low, penalty for high
+  tot+=8;
+  if(S.screenTime===0) pts+=4;
+  else if(S.screenTime<=2) pts+=8;
+  else if(S.screenTime<=4) pts+=5;
+  else if(S.screenTime<=6) pts+=2;
+  // Goals
+  const dd=(S.dailyGoals||[]).filter(g=>g.done).length;
+  tot+=12; pts+=Math.min(12,dd*4);
+  const df=(S.fixedGoals||[]).filter(g=>g.done).length;
+  const ft=(S.fixedGoals||[]).length;
+  tot+=5; if(ft>0) pts+=Math.round((df/ft)*5);
+  return Math.round((pts/tot)*100);
+}
+
+// ── NAV ──────────────────────────────────────────────────
+function goPage(id, idx) {
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('nb'+idx).classList.add('on');
+  // Lazy render
+  if(id==='pgHistory') { renderChart(); renderDayGrid(); renderHistList(); }
+}
+
+// ── QUOTES & TRUTHS ──────────────────────────────────────
+const QUOTES = [
+  {t:'"A disciplina é a ponte entre metas e realizações."', a:'— Jim Rohn'},
+  {t:'"Não conte os dias. Faça os dias contarem."', a:'— Muhammad Ali'},
+  {t:'"O sucesso é a soma de pequenos esforços repetidos dia após dia."', a:'— Robert Collier'},
+  {t:'"Você não tem que ser ótimo para começar, mas tem que começar para ser ótimo."', a:'— Zig Ziglar'},
+  {t:'"A única maneira de fazer um trabalho excelente é amar o que você faz."', a:'— Steve Jobs'},
+  {t:'"Cada manhã temos duas escolhas: continuar a dormir com nossos sonhos, ou acordar e persegui-los."', a:'— Desconhecido'},
+  {t:'"Não espere. O momento nunca será perfeito."', a:'— Napoleon Hill'},
+  {t:'"A motivação te coloca em movimento. O hábito te mantém em movimento."', a:'— Jim Ryun'},
+  {t:'"Você é a média das cinco pessoas com quem passa mais tempo."', a:'— Jim Rohn'},
+  {t:'"O que você faz hoje pode melhorar todos os seus amanhãs."', a:'— Ralph Marston'},
+  {t:'"Sofrimento mais reflexão igual a progresso."', a:'— Ray Dalio'},
+  {t:'"Não é sobre ter tempo. É sobre fazer tempo."', a:'— Desconhecido'},
+  {t:'"O foco é o novo QI."', a:'— Cal Newport'},
+  {t:'"Primeiro ganhe a manhã, depois ganhe o dia."', a:'— Robin Sharma'},
+];
+
+const HARD_TRUTHS = [
+  'Você não está cansado, JP. Está entediado e desconfortável. Existe uma diferença enorme. A cama não te constrói — a ação sim. Levanta e vai.',
+  'Cada meta que você não cumpre hoje enfraquece a relação consigo mesmo. Você está treinando seu cérebro a não confiar em você. Para com isso.',
+  'O celular que você está segurando agora não vai te fazer crescer. Cada minuto em feed infinito é um minuto que o seu concorrente está estudando, treinando ou construindo.',
+  'A versão de você daqui a 5 anos vai ser o resultado direto do que você faz nos próximos 30 dias. Não daqui a 5 anos — agora. O que você está fazendo agora?',
+  'JP, desconforto é o preço de entrada para qualquer coisa que vale a pena. Se estiver fácil demais, provavelmente não está te fazendo crescer.',
+  'A motivação vai e vem — por isso você precisa de sistemas, não de sentimentos. Execute o plano mesmo sem vontade. A ação gera motivação, não o contrário.',
+  'Beber água, dormir 8 horas, se exercitar. Essas não são coisas difíceis — são as mais básicas. Se está falhando no básico, o que isso diz sobre o resto?',
+  'Ninguém vai construir a sua vida por você. Nem o remédio, nem a rotina, nem o ambiente perfeito. Só você. O próximo passo é seu.',
+  'O tempo não para enquanto você procrastina. Hoje vai acabar de qualquer jeito. A pergunta é: você vai estar satisfeito com o que fez?',
+  'Você sabe o que precisa fazer. O problema não é falta de informação — é falta de execução. Para de consumir conteúdo e começa a agir.',
+];
+
+const TIPS = [
+  '🧠 Treine o cérebro como músculo: aprender algo novo todo dia cria conexões neurais permanentes que duram para sempre.',
+  '💧 Desidratação reduz performance cognitiva em até 20%. Beba água antes de sentir sede — quando você sente, já está atrasado.',
+  '📚 Os maiores líderes do mundo leem em média 50 livros/ano. 20 páginas/dia = 1 livro a cada 10 dias = 36 livros/ano.',
+  '🏃 Exercício aumenta o BDNF — um fator que literalmente faz seu cérebro crescer e aprender mais rápido. Movimento = inteligência.',
+  '😴 Durante o sono profundo, o cérebro consolida memórias e processa emoções. Dormir mal apaga o que você aprendeu.',
+  '🎯 Metas escritas aumentam a taxa de realização em 42%. Não apenas pense — escreva, visualize, execute.',
+  '⏰ Os primeiros 90 min após acordar são neurologicamente seus melhores. Proteja esse tempo: sem celular, sem email.',
+  '🔥 Consistência bate intensidade sempre. Fazer algo todos os dias por 30 dias vale mais que uma semana de esforço máximo.',
+  '🧘 Apenas 5 min de respiração profunda reduz cortisol em até 23% e melhora o foco nas próximas horas.',
+  '💪 Disciplina não é um traço de personalidade — é uma habilidade que você constrói com pequenas escolhas diárias repetidas.',
+  '📵 Cada hora no celular é uma hora que não foi em você. Um adulto médio passa 7h/dia em telas. Não seja médio.',
+  '🚀 Em um mundo de distração constante, quem consegue focar profundamente por 4h/dia tem vantagem absurda.',
+  '🏆 Celebre progresso, não perfeição. 70% de consistência todos os dias supera picos ocasionais de 100%.',
+  '🌅 Cada manhã é um novo placar. Ontem não importa — o que você faz agora é o que define quem você vai ser.',
+];
+
+function showQuote() {
+  const q = QUOTES[new Date().getDate() % QUOTES.length];
+  document.getElementById('motTxt').textContent = q.t;
+  document.getElementById('motAuthor').textContent = q.a;
+}
+function showTip() {
+  document.getElementById('tipTxt').textContent = TIPS[new Date().getDate() % TIPS.length];
+}
+
+// ── HARD TRUTH LOGIC ──────────────────────────────────────
+function checkHT() {
+  const sc = calcScore();
+  const h = new Date().getHours();
+  const el = document.getElementById('htCard');
+  if(!S.htDismissed && sc < 45 && h >= 13) {
+    const idx = Math.floor(Date.now()/(24*3600000)) % HARD_TRUTHS.length;
+    document.getElementById('htTxt').textContent = HARD_TRUTHS[idx];
+    el.style.display = 'block';
+  } else {
+    el.style.display = 'none';
+  }
+}
+function dismissHT() {
+  S.htDismissed = true; save();
+  document.getElementById('htCard').style.display = 'none';
+  toast('💪 Isso! Agora vai agir.');
+}
+function showManualHT() {
+  const idx = Math.floor(Math.random() * HARD_TRUTHS.length);
+  alert('⚡ VERDADE NECESSÁRIA:\n\n' + HARD_TRUTHS[idx]);
+}
+
+// ── VENVANSE ──────────────────────────────────────────────
+function toggleVen() {
+  S.venvanse = !S.venvanse;
+  save(); renderVen(); updateScore();
+  if(S.venvanse) toast('💊 Venvanse registrado! Bom foco, JP!');
+}
+function renderVen() {
+  const btn=document.getElementById('venBtn');
+  const bar=document.getElementById('venBar');
+  const eff=document.getElementById('venEff');
+  document.getElementById('venBadge').style.display = S.venvanse?'':'none';
+  if(!S.venvanse){
+    btn.className='ven-btn'; btn.innerHTML='◯ &nbsp;&nbsp; Marcar como tomado hoje';
+    bar.style.width='0%';
+    eff.textContent='Marque que tomou o medicamento para acompanhar o efeito em tempo real.';
+    return;
+  }
+  btn.className='ven-btn taken'; btn.innerHTML='✓ &nbsp;&nbsp; Tomado às 9:00 — ativo';
+  const now=new Date();
+  const s=new Date(); s.setHours(9,0,0,0);
+  const e=new Date(); e.setHours(21,0,0,0);
+  const pct=Math.min(100,Math.max(0,Math.round(((now-s)/(e-s))*100)));
+  bar.style.width=pct+'%';
+  const h=now.getHours()+now.getMinutes()/60;
+  let txt='';
+  if(h<9)         txt='⏳ Você ainda não tomou o medicamento hoje.';
+  else if(h<10)   txt='🔄 Absorção — o Venvanse está sendo convertido em dexanfetamina. Nenhum efeito visível ainda.';
+  else if(h<11)   txt='⚡ Ativação — dopamina e noradrenalina subindo. Foco e atenção começando a surgir.';
+  else if(h<14)   txt='🚀 EFEITO PLENO — máximo foco, controle de impulsos e produtividade. Use agora para as tarefas mais difíceis!';
+  else if(h<17)   txt='📈 Ainda em alta — excelente para concentração e criatividade. Aproveite.';
+  else if(h<19)   txt='📉 Declínio gradual — produtividade reduzindo. Priorize tarefas mais simples.';
+  else if(h<20.5) txt='🌅 Efeito residual — finais de tarde. Evite café e estimulantes extras.';
+  else            txt='✅ Ciclo completo — medicamento finalizado. Durma bem: o sono consolida tudo que você aprendeu hoje!';
+  eff.textContent=txt;
+}
+setInterval(renderVen, 60000);
+
+// ── ACTIVITY ──────────────────────────────────────────────
+function chAct(d){ S.activity=Math.max(0,S.activity+d); save(); renderAct(); updateScore(); if(S.activity===60) toast('🏃 Meta de exercício concluída!'); }
+function renderAct(){
+  document.getElementById('actNum').textContent=S.activity;
+  document.getElementById('actFill').style.width=Math.min(100,(S.activity/60)*100)+'%';
+  document.getElementById('actBadge').style.display=S.activity>=60?'':'none';
+}
+
+// ── WATER ──────────────────────────────────────────────
+function buildGlasses(){
+  const r=document.getElementById('glRow'); r.innerHTML='';
+  for(let i=0;i<8;i++){
+    const b=document.createElement('button');
+    b.className='gbtn'+(i<S.water?' on':'');
+    b.innerHTML='💧';
+    b.onclick=()=>setWat(i<S.water?i:i+1);
+    r.appendChild(b);
+  }
+  document.getElementById('watLbl').textContent=`${S.water} / 8 copos · ${S.water*250} ml`;
+  document.getElementById('watBadge').style.display=S.water>=8?'':'none';
+}
+function setWat(v){ S.water=v; save(); buildGlasses(); updateScore(); if(v===8) toast('💧 2L concluídos!'); }
+
+// ── PAGES ──────────────────────────────────────────────
+function chPg(d){ S.pages=Math.max(0,S.pages+d); save(); renderPg(); updateScore(); if(S.pages===20) toast('📖 20 páginas — mente em evolução!'); }
+function renderPg(){
+  document.getElementById('pgNum').textContent=S.pages;
+  document.getElementById('pgFill').style.width=Math.min(100,(S.pages/20)*100)+'%';
+  document.getElementById('readBadge').style.display=S.pages>=20?'':'none';
+}
+
+// ── GOALS ──────────────────────────────────────────────
+function switchTab(t){
+  curTab=t;
+  document.getElementById('tabD').className='tab'+(t==='daily'?' on':'');
+  document.getElementById('tabF').className='tab'+(t==='fixed'?' on':'');
+  renderGoals();
+}
+function renderGoals(){
+  const el=document.getElementById('goalsList');
+  const list=curTab==='daily'?S.dailyGoals:S.fixedGoals;
+  if(!list.length){ el.innerHTML='<div class="g-empty">Nenhuma meta. Adicione abaixo! 🎯</div>'; return; }
+  el.innerHTML=list.map(g=>`
+    <div class="gi">
+      <button class="gck${g.done?' on':''}" onclick="togGoal(${g.id})">${g.done?'✓':''}</button>
+      <span class="gt${g.done?' done':''}">${g.text}</span>
+      <button class="gdl" onclick="delGoal(${g.id})">✕</button>
+    </div>`).join('');
+}
+function addGoal(){
+  const inp=document.getElementById('gInp');
+  const txt=inp.value.trim(); if(!txt) return;
+  const g={id:Date.now(),text:txt,done:false};
+  if(curTab==='daily') S.dailyGoals.push(g); else S.fixedGoals.push(g);
+  inp.value=''; save(); renderGoals();
+}
+function togGoal(id){
+  const list=curTab==='daily'?S.dailyGoals:S.fixedGoals;
+  const g=list.find(x=>x.id===id);
+  if(g){ g.done=!g.done; if(g.done) toast('✓ Meta concluída! Siga em frente.'); }
+  save(); renderGoals(); updateScore();
+}
+function delGoal(id){
+  if(curTab==='daily') S.dailyGoals=S.dailyGoals.filter(x=>x.id!==id);
+  else S.fixedGoals=S.fixedGoals.filter(x=>x.id!==id);
+  save(); renderGoals();
+}
+
+// ── MOOD ──────────────────────────────────────────────
+function setMood(v){ S.mood=v; save(); document.querySelectorAll('.mbtn').forEach((b,i)=>b.className='mbtn'+(i+1===v?' on':'')); updateScore(); }
+
+// ── MEDITATION ──────────────────────────────────────────
+function setMed(v){ S.meditation=v; save(); [0,1,2,3].forEach(i=>document.getElementById('med'+i).className='mopt'+(i===v?' on':'')); document.getElementById('medBadge').style.display=v>0?'':'none'; updateScore(); if(v>0) toast('🧘 Meditação registrada!'); }
+
+// ── SLEEP ──────────────────────────────────────────────
+function chSlp(d){ S.sleep=Math.max(0,Math.min(12,Math.round((S.sleep+d)*10)/10)); save(); renderSlp(); updateScore(); }
+function renderSlp(){
+  document.getElementById('slpNum').textContent=S.sleep;
+  document.getElementById('slpFill').style.width=Math.min(100,(S.sleep/8)*100)+'%';
+  document.getElementById('slpBadge').style.display=S.sleep>=7.5?'':'none';
+}
+
+// ── SCREEN TIME ──────────────────────────────────────────
+function chST(d){ S.screenTime=Math.max(0,Math.min(24,Math.round((S.screenTime+d)*10)/10)); save(); renderST(); updateScore(); }
+function renderST(){
+  const h=S.screenTime;
+  document.getElementById('stNum').textContent=h;
+  const fill=document.getElementById('stFill');
+  const badge=document.getElementById('stBadge');
+  const msg=document.getElementById('stMsg');
+  const weekST=getWeekAvgST();
+  document.getElementById('stWeekAvg').textContent=weekST>0?`Média semanal: ${weekST}h`:'';
+  if(h===0){ fill.style.width='0%'; fill.style.background='var(--muted)'; msg.textContent='Registre quantas horas ficou no celular hoje.'; badge.style.display='none'; return; }
+  let pct,bg,txt;
+  if(h<=2){ pct=h/2*100; bg='var(--accent)'; txt='🏆 Excelente, JP! Você está dominando o uso do celular. Isso é disciplina real.'; badge.style.display=''; badge.textContent='✓ Ótimo!'; }
+  else if(h<=4){ pct=60; bg='var(--gold)'; txt='👍 Uso moderado. Tente reduzir 30 min amanhã. Cada minuto economizado é um minuto investido em você.'; badge.style.display='none'; }
+  else if(h<=6){ pct=35; bg='var(--orange)'; txt='⚠️ Uso elevado. '+Math.round((h-2)*60)+' minutos extras que poderiam ter ido para leitura, exercício ou aprendizado.'; badge.style.display='none'; }
+  else{ pct=15; bg='var(--danger)'; txt='🚨 '+Math.round(h*60)+' minutos no celular hoje. Isso é tempo da sua vida que não volta. JP, você pode mais que isso.'; badge.style.display='none'; }
+  fill.style.width=pct+'%'; fill.style.background=bg; msg.textContent=txt;
+}
+function getWeekAvgST(){
+  const hist=S.weekHistory||[];
+  const last7=hist.slice(-7).filter(d=>d.screenTime>0);
+  if(!last7.length) return 0;
+  return Math.round(last7.reduce((a,b)=>a+(b.screenTime||0),0)/last7.length*10)/10;
+}
+
+// ── SCORE UI ──────────────────────────────────────────────
+function updateScore(){
+  const sc=calcScore();
+  document.getElementById('scoreNum').textContent=sc;
+  const circ=document.getElementById('scoreCircle');
+  circ.style.strokeDashoffset=182.2-(182.2*(sc/100));
+  if(sc>=80) circ.style.stroke='var(--accent)';
+  else if(sc>=60) circ.style.stroke='var(--gold)';
+  else if(sc>=40) circ.style.stroke='var(--orange)';
+  else circ.style.stroke='var(--danger)';
+  const sp=document.getElementById('statusPill');
+  if(sc>=90) sp.textContent='🏆 Dia excepcional!';
+  else if(sc>=75) sp.textContent='🔥 Arrasando hoje!';
+  else if(sc>=55) sp.textContent='💪 Na metade — vai lá!';
+  else if(sc>=30) sp.textContent='⚡ Bom início!';
+  else if(sc>0) sp.textContent='🎯 Primeiro passo dado';
+  else sp.textContent='⚡ Hoje começa agora';
+  checkHT();
+}
+
+// ── WEEK CHART ──────────────────────────────────────────
+function renderChart(){
+  const c=document.getElementById('wchart');
+  const days=['D','S','T','Q','Q','S','S'];
+  const slots=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+    const h=(S.weekHistory||[]).find(x=>x.date===ds);
+    const isToday=ds===TODAY;
+    slots.push({label:days[d.getDay()],score:isToday?calcScore():(h?h.score:0),isToday});
+  }
+  c.innerHTML=slots.map(s=>`
+    <div class="wbw">
+      <div class="wbi"><div class="wb${s.isToday?' today':''}" style="height:${Math.max(4,s.score)}%"></div></div>
+      <div class="wbl${s.isToday?' today':''}">${s.label}</div>
+    </div>`).join('');
+}
+
+// ── 30-DAY GRID ──────────────────────────────────────────
+function renderDayGrid(){
+  const g=document.getElementById('dayGrid');
+  const cells=[];
+  for(let i=29;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+    const h=(S.weekHistory||[]).find(x=>x.date===ds);
+    const isToday=ds===TODAY;
+    let sc=isToday?calcScore():(h?h.score:-1);
+    let cls='dg-cell';
+    if(isToday) cls+=' today';
+    if(sc<0) cls+=' s0';
+    else if(sc<30) cls+=' s1';
+    else if(sc<50) cls+=' s2';
+    else if(sc<70) cls+=' s3';
+    else if(sc<90) cls+=' s4';
+    else cls+=' s5';
+    cells.push(`<div class="${cls}" title="${ds}: ${sc>=0?sc+'%':'sem dados'}"></div>`);
+  }
+  g.innerHTML=cells.join('');
+}
+
+// ── HISTORY LIST ──────────────────────────────────────────
+function renderHistList(){
+  const el=document.getElementById('histList');
+  const hist=[...(S.weekHistory||[])].reverse().slice(0,20);
+  if(!hist.length){ el.innerHTML='<div class="g-empty" style="padding:20px 0">Nenhum histórico ainda. Continue usando o app! 📈</div>'; return; }
+  const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  el.innerHTML=hist.map(d=>{
+    const dt=new Date(d.date+'T12:00:00');
+    const dstr=dt.getDate()+' '+months[dt.getMonth()];
+    let sc=d.score||0;
+    let scColor=sc>=70?'var(--accent)':sc>=50?'var(--gold)':sc>=30?'var(--orange)':'var(--danger)';
+    return `<div class="hday">
+      <div class="hday-top">
+        <div class="hday-date">${dstr}</div>
+        <div class="hday-score" style="color:${scColor}">${sc}%</div>
+      </div>
+      <div class="hday-stats">
+        ${d.venvanse?'<span class="hstat">💊 Venvanse</span>':''}
+        ${(d.activity||0)>0?`<span class="hstat">🏃 ${d.activity}min</span>`:''}
+        ${(d.water||0)>0?`<span class="hstat">💧 ${d.water} copos</span>`:''}
+        ${(d.pages||0)>0?`<span class="hstat">📖 ${d.pages} pág</span>`:''}
+        ${(d.sleep||0)>0?`<span class="hstat">😴 ${d.sleep}h</span>`:''}
+        ${(d.screenTime||0)>0?`<span class="hstat">📱 ${d.screenTime}h tela</span>`:''}
+        ${d.mood>0?`<span class="hstat">${['','😞','😕','😐','🙂','😄'][d.mood]} humor</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── WEEKLY SUMMARY ──────────────────────────────────────────
+function genSummary(){
+  const hist=(S.weekHistory||[]).slice(-7);
+  const box=document.getElementById('summaryBox');
+  if(hist.length<2){
+    box.innerHTML=`<div class="wsumm"><div class="wsumm-txt">Continue usando o app por mais alguns dias para gerar seu resumo semanal personalizado, JP.</div></div>`;
+    return;
+  }
+  const avg=arr=>arr.length?Math.round(arr.reduce((a,b)=>a+b,0)/arr.length):0;
+  const n=hist.length;
+  const avgSc=avg(hist.map(d=>d.score||0));
+  const actDays=hist.filter(d=>(d.activity||0)>=60).length;
+  const watDays=hist.filter(d=>(d.water||0)>=8).length;
+  const rdDays=hist.filter(d=>(d.pages||0)>=20).length;
+  const slpDays=hist.filter(d=>(d.sleep||0)>=7.5).length;
+  const venDays=hist.filter(d=>d.venvanse).length;
+  const stAvg=avg(hist.filter(d=>d.screenTime>0).map(d=>d.screenTime||0));
+  const stDays=hist.filter(d=>(d.screenTime||0)<=2&&d.screenTime>0).length;
+  const avgPg=avg(hist.map(d=>d.pages||0));
+
+  let grade='';
+  if(avgSc>=85) grade='S';
+  else if(avgSc>=70) grade='A';
+  else if(avgSc>=55) grade='B';
+  else if(avgSc>=40) grade='C';
+  else grade='D';
+
+  let gradeColor='';
+  if(grade==='S'||grade==='A') gradeColor='var(--accent)';
+  else if(grade==='B') gradeColor='var(--gold)';
+  else if(grade==='C') gradeColor='var(--orange)';
+  else gradeColor='var(--danger)';
+
+  const wins=[], imps=[];
+  if(venDays>=5) wins.push('Consistência com o Venvanse');
+  if(actDays>=5) wins.push('Atividade física regular');
+  if(rdDays>=5) wins.push('Hábito de leitura');
+  if(slpDays>=5) wins.push('Qualidade do sono');
+  if(stDays>=4) wins.push('Controle do tempo de tela');
+  if(watDays>=5) wins.push('Hidratação em dia');
+
+  if(actDays<Math.ceil(n*.6)) imps.push({a:'Exercício',d:`feito em ${actDays}/${n} dias`,t:'Comprometa-se com pelo menos 20 min todos os dias. Comece pequeno, mas comece.'});
+  if(watDays<Math.ceil(n*.6)) imps.push({a:'Hidratação',d:`meta em ${watDays}/${n} dias`,t:'Deixe uma garrafa cheia do seu lado sempre. Visibilidade cria hábito.'});
+  if(rdDays<Math.ceil(n*.5)) imps.push({a:'Leitura',d:`média de ${avgPg} pág/dia`,t:'Leia 5 páginas antes de dormir. Sem negociação com você mesmo.'});
+  if(slpDays<Math.ceil(n*.6)) imps.push({a:'Sono',d:`qualidade adequada em ${slpDays}/${n} dias`,t:'Sono não é opcional — é quando o cérebro se reconstrói. Durma mais.'});
+  if(stAvg>4&&stAvg>0) imps.push({a:'Tempo de tela',d:`média de ${stAvg}h/dia`,t:'Cada hora no celular é uma hora que não foi em você. Reduza 30 min por semana.'});
+
+  let open='';
+  if(avgSc>=75) open=`Semana sólida, JP. Score médio de ${avgSc}%. Isso é consistência real — a maioria das pessoas nem começa. Continue.`;
+  else if(avgSc>=50) open=`Semana mediana, JP. Score de ${avgSc}%. Você está no caminho, mas ainda está andando quando poderia estar correndo.`;
+  else open=`Vou ser direto, JP: semana fraca. Score médio de ${avgSc}%. Isso não é quem você quer ser — e você sabe disso. É hora de mudar.`;
+
+  const closes=[
+    `Para a próxima semana: escolha UMA área para focar com toda energia. Mudança real vem de profundidade, não de tentar melhorar tudo ao mesmo tempo.`,
+    `O JP de daqui a 1 ano vai agradecer ou lamentar as escolhas que você fizer esta semana. Faça valer.`,
+    `Lembre-se: você está competindo apenas com quem você era ontem. Cada dia é uma nova chance de subir o nível.`,
+  ];
+  const close=closes[Math.floor(Date.now()/(7*24*3600000))%closes.length];
+
+  let winsHTML=wins.length?`✅ O que funcionou:\n${wins.map(w=>'• '+w).join('\n')}\n\n`:'';
+  let impsHTML=imps.length?`⚠️ O que precisa melhorar:\n${imps.map(i=>`• ${i.a} (${i.d})\n  → ${i.t}`).join('\n')}\n\n`:'';
+
+  const fullTxt=`${open}\n\n${winsHTML}${impsHTML}${close}`;
+
+  box.innerHTML=`<div class="wsumm">
+    <div class="wsumm-grade" style="color:${gradeColor}">${grade}</div>
+    <div class="wsumm-subtitle">NOTA DA SEMANA · SCORE MÉDIO ${avgSc}%</div>
+    <div class="wsumm-txt">${fullTxt}</div>
+  </div>`;
+}
+
+// ── NOTES ──────────────────────────────────────────────
+let ntT;
+document.getElementById('notesTA').addEventListener('input',function(){
+  clearTimeout(ntT);
+  ntT=setTimeout(()=>{ S.notes=this.value; save(); },600);
+});
+
+// ── EXPORT / IMPORT ──────────────────────────────────────────
+function exportData(){
+  const json=JSON.stringify(S,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='evolve_jp_backup_'+TODAY+'.json';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+  toast('📤 Backup exportado com sucesso!');
+}
+function importData(){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='.json';
+  inp.onchange=e=>{
+    const file=e.target.files[0]; if(!file) return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      try{
+        const data=JSON.parse(ev.target.result);
+        if(!confirm(`Importar dados do backup de ${data.date||'data desconhecida'}?\n\nIsso vai substituir todos os dados atuais.`)) return;
+        S={...S,...data};
+        save(); initAll();
+        toast('✅ Dados restaurados com sucesso!');
+      } catch(err){ alert('❌ Arquivo inválido. Certifique-se que é um backup do EVOLVE.'); }
+    };
+    r.readAsText(file);
+  };
+  inp.click();
+}
+
+// ── STATS CARD ──────────────────────────────────────────────
+function renderStats(){
+  const hist=S.weekHistory||[];
+  const total=hist.length+1;
+  const avgSc=hist.length?Math.round((hist.reduce((a,b)=>a+(b.score||0),0)+calcScore())/(total)):calcScore();
+  const bestSc=hist.length?Math.max(...hist.map(d=>d.score||0),calcScore()):calcScore();
+  const totalPg=hist.reduce((a,b)=>a+(b.pages||0),0)+S.pages;
+  document.getElementById('statsCard').innerHTML=`
+    <div class="info-r"><span class="lbl">Dias registrados</span><span class="val">${total}</span></div>
+    <div class="info-r"><span class="lbl">Score médio geral</span><span class="val">${avgSc}%</span></div>
+    <div class="info-r"><span class="lbl">Melhor dia</span><span class="val">${bestSc}%</span></div>
+    <div class="info-r"><span class="lbl">Streak atual</span><span class="val">${S.streak} dias 🔥</span></div>
+    <div class="info-r"><span class="lbl">Total de páginas lidas</span><span class="val">${totalPg} pág</span></div>
+  `;
+}
+
+// ── HEADER ──────────────────────────────────────────────────
+function renderHeader(){
+  const now=new Date();
+  const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const wdays=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  document.getElementById('hDate').textContent=wdays[now.getDay()]+', '+now.getDate()+' de '+months[now.getMonth()]+' de '+now.getFullYear();
+  document.getElementById('streakN').textContent=S.streak;
+  const h=now.getHours();
+  let g=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  document.getElementById('hGreet').innerHTML=g+', <span class="hl">JP</span> 👊';
+}
+
+// ── TOAST ──────────────────────────────────────────────────
+let tT;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast show';
+  clearTimeout(tT); tT=setTimeout(()=>el.className='toast',2800);
+}
+
+// ── RESET ──────────────────────────────────────────────────
+function confirmReset(){
+  if(!confirm('Resetar todos os dados do dia atual?\n\nEsta ação não pode ser desfeita.')) return;
+  const hist=S.weekHistory||[];
+  hist.push({date:S.date,score:S.score||0,venvanse:S.venvanse,activity:S.activity,water:S.water,pages:S.pages,mood:S.mood,sleep:S.sleep,meditation:S.meditation,screenTime:S.screenTime});
+  while(hist.length>60) hist.shift();
+  S={...DEF,streak:S.streak,fixedGoals:S.fixedGoals.map(g=>({...g,done:false})),notes:S.notes,weekHistory:hist};
+  save(); initAll(); toast('🔄 Dia resetado!');
+}
+
+// ── INIT ──────────────────────────────────────────────────
+function initAll(){
+  renderHeader();
+  renderVen();
+  renderAct();
+  buildGlasses();
+  renderPg();
+  renderSlp();
+  renderST();
+  renderGoals();
+  updateScore();
+  showQuote();
+  showTip();
+  renderStats();
+  // Restore mood
+  if(S.mood>0) document.querySelectorAll('.mbtn').forEach((b,i)=>b.className='mbtn'+(i+1===S.mood?' on':''));
+  // Restore meditation
+  [0,1,2,3].forEach(i=>{const el=document.getElementById('med'+i);if(el)el.className='mopt'+(i===S.meditation?' on':'');});
+  document.getElementById('medBadge').style.display=S.meditation>0?'':'none';
+  // Restore notes
+  document.getElementById('notesTA').value=S.notes||'';
+}
+
+load();
+initAll();
+</script>
+</body>
+</html>
